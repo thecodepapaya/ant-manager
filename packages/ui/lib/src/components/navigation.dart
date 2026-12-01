@@ -53,53 +53,64 @@ class AntTabs<T> extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               for (final tab in tabs)
-                AntInteractive(
-                  onTap: onChanged == null ? null : () => onChanged!(tab.value),
-                  semanticLabel: tab.label,
-                  selected: tab.value == value,
-                  inMutuallyExclusiveGroup: true,
-                  excludeChildSemantics: true,
-                  builder: (context, s) {
-                    final selected = tab.value == value;
-                    final fg = selected
-                        ? t.text
-                        : (s.hovered ? t.text2 : t.muted);
-                    return AntFocusRing(
-                      visible: s.focused,
-                      borderRadius: inner,
-                      child: AnimatedContainer(
-                        duration: t.motion.base,
-                        curve: t.motion.standard,
-                        padding: EdgeInsets.symmetric(horizontal: t.space.lg),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: selected
-                              ? t.raised
-                              : t.raised.withValues(alpha: 0),
-                          borderRadius: inner,
-                          border: Border.all(
+                Flexible(
+                  child: AntInteractive(
+                    onTap: onChanged == null
+                        ? null
+                        : () => onChanged!(tab.value),
+                    semanticLabel: tab.label,
+                    selected: tab.value == value,
+                    inMutuallyExclusiveGroup: true,
+                    excludeChildSemantics: true,
+                    builder: (context, s) {
+                      final selected = tab.value == value;
+                      final fg = selected
+                          ? t.text
+                          : (s.hovered ? t.text2 : t.muted);
+                      return AntFocusRing(
+                        visible: s.focused,
+                        borderRadius: inner,
+                        child: AnimatedContainer(
+                          duration: t.motion.base,
+                          curve: t.motion.standard,
+                          padding: EdgeInsets.symmetric(horizontal: t.space.lg),
+                          decoration: BoxDecoration(
                             color: selected
-                                ? t.borderStrong
-                                : t.borderStrong.withValues(alpha: 0),
-                            width: t.stroke.hairline,
+                                ? t.raised
+                                : t.raised.withValues(alpha: 0),
+                            borderRadius: inner,
+                            border: Border.all(
+                              color: selected
+                                  ? t.borderStrong
+                                  : t.borderStrong.withValues(alpha: 0),
+                              width: t.stroke.hairline,
+                            ),
+                          ),
+                          // Shrink-wraps the label horizontally, fills the track's height.
+                          child: Center(
+                            widthFactor: 1,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (tab.icon != null) ...[
+                                  Icon(tab.icon, size: t.icon.sm, color: fg),
+                                  SizedBox(width: t.space.sm),
+                                ],
+                                Flexible(
+                                  child: Text(
+                                    tab.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: t.typo.label.copyWith(color: fg),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (tab.icon != null) ...[
-                              Icon(tab.icon, size: t.icon.sm, color: fg),
-                              SizedBox(width: t.space.sm),
-                            ],
-                            Text(
-                              tab.label,
-                              style: t.typo.label.copyWith(color: fg),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
             ],
           ),

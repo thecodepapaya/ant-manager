@@ -1,5 +1,6 @@
 /// Independent tests (#99) for DECISIONS #127: Settings → General → About (version, licence, GitHub / Report a
 /// bug / Request a feature opened in the browser), the GitHub issue forms and the website's issue links.
+/// Also DECISIONS #143: About's "Website" button (before GitHub) and the 1.0.0 version bump.
 library;
 
 import 'dart:io';
@@ -10,6 +11,7 @@ import 'package:ant_manager/features/settings/general_tab.dart';
 import 'package:ant_manager/features/settings/kit.dart' show PanelRow;
 import 'package:ant_manager/features/settings/project_links.dart';
 import 'package:ant_manager/state/providers.dart';
+import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,6 +26,7 @@ import 'package:yaml/yaml.dart';
 
 import 'support.dart';
 
+const _site = 'https://ant-manager.thecodepapaya.dev/';
 const _repo = 'https://github.com/thecodepapaya/ant-manager';
 const _bug = '$_repo/issues/new?template=bug_report.yml';
 const _feature = '$_repo/issues/new?template=feature_request.yml';
@@ -125,6 +128,7 @@ void main() {
       final row = find.ancestor(of: find.text('Ant Manager 9.8.7-test'), matching: find.byType(PanelRow));
       expect(tester.widget<PanelRow>(row).hint, 'Open source · Apache 2.0');
       expect(find.descendant(of: row, matching: find.widgetWithText(AntButton, 'GitHub')), findsOneWidget);
+      expect(find.descendant(of: row, matching: find.widgetWithText(AntButton, 'Website')), findsOneWidget);
       expect(tester.getTopLeft(find.text('Ant Manager 9.8.7-test')).dy, greaterThan(tester.getTopLeft(about).dy));
       expect(tester.getTopLeft(find.text('Feedback')).dy, greaterThan(tester.getTopLeft(about).dy));
       final feedback = find.ancestor(of: find.text('Feedback'), matching: find.byType(PanelRow));
@@ -133,7 +137,22 @@ void main() {
       await killEngine(tester, h);
     });
 
-    for (final (label, url) in [('GitHub', _repo), ('Report a bug', _bug), ('Request a feature', _feature)]) {
+    testWidgets('#143: the version row has Website then GitHub, side by side', (tester) async {
+      final (_, h) = await _boot(tester, dir);
+      final row = find.ancestor(of: find.text('Ant Manager 9.8.7-test'), matching: find.byType(PanelRow));
+      expect(find.descendant(of: row, matching: find.byType(AntButton)), findsNWidgets(2));
+      final site = find.descendant(of: row, matching: find.widgetWithText(AntButton, 'Website'));
+      final gh = find.descendant(of: row, matching: find.widgetWithText(AntButton, 'GitHub'));
+      expect(site, findsOneWidget);
+      expect(gh, findsOneWidget);
+      expect(tester.getTopLeft(site).dx, lessThan(tester.getTopLeft(gh).dx));
+      expect(tester.getCenter(site).dy, moreOrLessEquals(tester.getCenter(gh).dy, epsilon: 1));
+      final siteIcon = find.descendant(of: site, matching: find.byIcon(Icons.open_in_new));
+      expect(siteIcon, findsOneWidget, reason: 'same open-in-new icon as GitHub');
+      await killEngine(tester, h);
+    });
+
+    for (final (label, url) in [('Website', _site), ('GitHub', _repo), ('Report a bug', _bug), ('Request a feature', _feature)]) {
       testWidgets('$label opens $url in the external browser', (tester) async {
         final (_, h) = await _boot(tester, dir);
         await _tap(tester, label);
@@ -146,14 +165,14 @@ void main() {
     testWidgets('a failed launch shows "Couldn’t open the browser" for each button', (tester) async {
       final (_, h) = await _boot(tester, dir);
       launcher.result = false;
-      for (final label in ['GitHub', 'Report a bug', 'Request a feature']) {
+      for (final label in ['Website', 'GitHub', 'Report a bug', 'Request a feature']) {
         await _tap(tester, label);
         expect(find.text('Couldn’t open the browser'), findsOneWidget, reason: label);
         await tester.pump(const Duration(seconds: 10)); // let the toast expire
         await settle(tester);
         expect(find.text('Couldn’t open the browser'), findsNothing);
       }
-      expect(launcher.launches.map((l) => l.$1), [_repo, _bug, _feature]);
+      expect(launcher.launches.map((l) => l.$1), [_site, _repo, _bug, _feature]);
       await killEngine(tester, h);
     });
   });
@@ -170,6 +189,18 @@ void main() {
       expect(ProjectLinks.bugReport.path, '/thecodepapaya/ant-manager/issues/new');
       expect(ProjectLinks.bugReport.queryParameters, {'template': 'bug_report.yml'});
       expect(ProjectLinks.featureRequest.queryParameters, {'template': 'feature_request.yml'});
+    });
+
+    test('#143: website is the project site, https, root path', () {
+      expect(ProjectLinks.website.toString(), _site);
+      expect(ProjectLinks.website.scheme, 'https');
+      expect(ProjectLinks.website.host, 'ant-manager.thecodepapaya.dev');
+      expect(ProjectLinks.website.path, '/');
+    });
+
+    test('#143: app version is 1.0.0+1', () {
+      final doc = loadYaml(File('pubspec.yaml').readAsStringSync()) as YamlMap;
+      expect(doc['version'], '1.0.0+1');
     });
 
     test('every ?template= names a form in .github/ISSUE_TEMPLATE/', () {
