@@ -12,6 +12,7 @@ import 'package:ant_manager/features/settings/kit.dart' show PanelRow;
 import 'package:ant_manager/features/settings/project_links.dart';
 import 'package:ant_manager/state/providers.dart';
 import 'package:flutter/material.dart' show Icons;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,8 +66,9 @@ class _FakeLauncher extends UrlLauncherPlatform {
 }
 
 /// [bootPage] with a known app version.
-Future<(ProviderContainer, EngineHandle)> _boot(WidgetTester tester, Directory dir, {String version = '9.8.7-test'}) async {
-  tester.view.physicalSize = const Size(1400, 2400);
+Future<(ProviderContainer, EngineHandle)> _boot(WidgetTester tester, Directory dir,
+    {String version = '9.8.7-test', double width = 1400}) async {
+  tester.view.physicalSize = Size(width, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final container = ProviderContainer(overrides: [
@@ -149,6 +151,31 @@ void main() {
       expect(tester.getCenter(site).dy, moreOrLessEquals(tester.getCenter(gh).dy, epsilon: 1));
       final siteIcon = find.descendant(of: site, matching: find.byIcon(Icons.open_in_new));
       expect(siteIcon, findsOneWidget, reason: 'same open-in-new icon as GitHub');
+      await killEngine(tester, h);
+    });
+
+    testWidgets('#143: at the narrowest page width (900 − sidebar) About fits, both buttons fully visible', (tester) async {
+      final width = 900 - AntTokens.light().density.sidebarWidth; // 676 at compact density
+      final (_, h) = await _boot(tester, dir, width: width);
+      expect(tester.takeException(), isNull);
+      final row = find.ancestor(of: find.text('Ant Manager 9.8.7-test'), matching: find.byType(PanelRow));
+      for (final label in ['Website', 'GitHub']) {
+        final button = find.descendant(of: row, matching: find.widgetWithText(AntButton, label));
+        expect(button, findsOneWidget, reason: label);
+        await tester.ensureVisible(button);
+        await tester.pump();
+        final r = tester.getRect(button);
+        expect(r.left, greaterThanOrEqualTo(0), reason: label);
+        expect(r.right, lessThanOrEqualTo(width), reason: label);
+        final text = find.descendant(of: button, matching: find.text(label));
+        final para = tester.renderObject<RenderParagraph>(text);
+        expect(para.didExceedMaxLines, isFalse, reason: '$label label not ellipsized');
+        final tr = tester.getRect(text);
+        expect(tr.left, greaterThanOrEqualTo(r.left), reason: label);
+        expect(tr.right, lessThanOrEqualTo(r.right), reason: label);
+        expect(tr.width, greaterThan(0), reason: label);
+      }
+      expect(tester.takeException(), isNull);
       await killEngine(tester, h);
     });
 

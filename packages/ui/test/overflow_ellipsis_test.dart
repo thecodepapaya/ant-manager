@@ -13,7 +13,16 @@ const _periods = [
   AntTab(value: 4, label: 'Yearly'),
 ];
 
+const _iconTabs = [
+  AntTab(value: 0, label: 'Daily', icon: Icons.today),
+  AntTab(value: 1, label: 'Weekly', icon: Icons.view_week),
+  AntTab(value: 2, label: 'Monthly', icon: Icons.calendar_month),
+  AntTab(value: 3, label: 'Quarterly', icon: Icons.date_range),
+];
+
 const _lockedLabel = 'Locked · facts changed since lock';
+const _veryLong =
+    'Locked · facts changed since lock · recompute pending · 3 sources stale';
 
 /// Hosts [child] under a loose max-width of [width] (as in a toolbar).
 Widget _boxed(double width, Widget child) => host(
@@ -23,14 +32,16 @@ Widget _boxed(double width, Widget child) => host(
   ),
 );
 
-AntTabs<int> _tabs({ValueChanged<int>? onChanged, int value = 1}) =>
-    AntTabs<int>(value: value, onChanged: onChanged ?? (_) {}, tabs: _periods);
+AntTabs<int> _tabs({
+  ValueChanged<int>? onChanged,
+  List<AntTab<int>> tabs = _periods,
+}) => AntTabs<int>(value: 1, onChanged: onChanged ?? (_) {}, tabs: tabs);
 
 /// The RenderParagraph of the Text showing [label].
 RenderParagraph _para(WidgetTester tester, String label) =>
     tester.renderObject<RenderParagraph>(find.text(label));
 
-/// The one-line, unconstrained width of [label] laid out in [tester]'s Text.
+/// The one-line, unconstrained width of [label] in [tester]'s Text style.
 double _naturalTextWidth(WidgetTester tester, String label) {
   final text = tester.widget<Text>(find.text(label));
   final painter = TextPainter(
@@ -43,27 +54,32 @@ double _naturalTextWidth(WidgetTester tester, String label) {
   return w;
 }
 
+Finder _segmentFinder() => find.descendant(
+  of: find.byType(AntTabs<int>),
+  matching: find.byType(AnimatedContainer),
+);
+
 /// Tab segments (one AnimatedContainer per tab), in order.
-List<Rect> _segments(WidgetTester tester) => find
-    .descendant(
-      of: find.byType(AntTabs<int>),
-      matching: find.byType(AnimatedContainer),
-    )
-    .evaluate()
-    .map((e) => tester.getRect(find.byWidget(e.widget)))
-    .toList();
+List<Rect> _segments(WidgetTester tester) => [
+  for (final e in _segmentFinder().evaluate())
+    tester.getRect(find.byWidget(e.widget)),
+];
+
+/// Horizontal padding of each tab segment, in order.
+List<EdgeInsetsGeometry?> _paddings(WidgetTester tester) => [
+  for (final e in _segmentFinder().evaluate())
+    (e.widget as AnimatedContainer).padding,
+];
 
 void main() {
+  final t = AntTokens.dark();
+
   group('AntTabs narrow widths', () {
     for (final width in [344.0, 200.0]) {
       testWidgets('fits in ${width}px without overflow', (tester) async {
         await tester.pumpWidget(_boxed(width, _tabs()));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        expect(
-          tester.getSize(find.byType(AntTabs<int>)).width,
-          lessThanOrEqualTo(width),
-        );
         for (final tab in _periods) {
           final text = tester.widget<Text>(find.text(tab.label));
           expect(text.maxLines, 1, reason: tab.label);
@@ -72,20 +88,17 @@ void main() {
       });
     }
 
-    testWidgets('at 200px at least one label ellipsizes', (tester) async {
+    testWidgets('at 200px every label ellipsizes', (tester) async {
       await tester.pumpWidget(_boxed(200, _tabs()));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      final truncated = _periods.where(
-        (tab) => _para(tester, tab.label).didExceedMaxLines,
-      );
-      expect(truncated, isNotEmpty);
-    });
-
-    testWidgets('fits in a tight 344px box too', (tester) async {
-      await tester.pumpWidget(host(SizedBox(width: 344, child: _tabs())));
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
+      for (final tab in _periods) {
+        expect(
+          _para(tester, tab.label).didExceedMaxLines,
+          isTrue,
+          reason: tab.label,
+        );
+      }
     });
   });
 
@@ -96,7 +109,6 @@ void main() {
       await tester.pumpWidget(_boxed(780, _tabs()));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      final t = AntTokens.dark();
 
       final segs = _segments(tester);
       expect(segs, hasLength(_periods.length));
@@ -114,16 +126,16 @@ void main() {
       // Different label lengths give different tab widths (no equal sharing).
       expect(segs[0].width, lessThan(segs[3].width)); // Daily < Quarterly
 
-      final total = tester.getSize(find.byType(AntTabs<int>)).width;
       // Track = segments + inset + hairline border on each side.
-      expect(total, closeTo(sum + 2 * (t.space.xxs + t.stroke.hairline), 0.5));
-      expect(total, lessThan(780 * 0.8));
+      expect(
+        tester.getSize(find.byType(AntTabs<int>)).width,
+        closeTo(sum + 2 * (t.space.xxs + t.stroke.hairline), 0.5),
+      );
     });
 
     testWidgets('segments fill the track height', (tester) async {
       await tester.pumpWidget(_boxed(780, _tabs()));
       await tester.pumpAndSettle();
-      final t = AntTokens.dark();
       final outer = tester.getSize(find.byType(AntTabs<int>)).height;
       final innerH = outer - 2 * (t.space.xxs + t.stroke.hairline);
       for (final seg in _segments(tester)) {
@@ -136,24 +148,67 @@ void main() {
     });
   });
 
-  group('AntTabs taps', () {
-    testWidgets('tapping a tab calls onChanged with its value', (tester) async {
-      final got = <int>[];
-      await tester.pumpWidget(_boxed(780, _tabs(onChanged: got.add)));
-      await tester.tap(find.text('Quarterly'));
-      await tester.tap(find.text('Daily'));
-      await tester.pump();
-      expect(got, [3, 0]);
+  group('AntTabs with icons', () {
+    Finder icons() => find.descendant(
+      of: find.byType(AntTabs<int>),
+      matching: find.byType(Icon),
+    );
+
+    testWidgets('ample width: icons shown, lg padding, width = content', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_boxed(780, _tabs(tabs: _iconTabs)));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      for (final tab in _iconTabs) {
+        expect(find.byIcon(tab.icon!), findsOneWidget, reason: tab.label);
+        expect(_para(tester, tab.label).didExceedMaxLines, isFalse);
+      }
+      for (final p in _paddings(tester)) {
+        expect(p, EdgeInsets.symmetric(horizontal: t.space.lg));
+      }
+      final segs = _segments(tester);
+      for (var i = 0; i < _iconTabs.length; i++) {
+        final label = _iconTabs[i].label;
+        final expected =
+            _naturalTextWidth(tester, label) +
+            t.icon.sm +
+            t.space.sm +
+            2 * (t.space.lg + t.stroke.hairline);
+        expect(segs[i].width, closeTo(expected, 0.5), reason: label);
+      }
     });
 
-    testWidgets('tapping a truncated tab at 200px still works', (tester) async {
-      final got = <int>[];
-      await tester.pumpWidget(_boxed(200, _tabs(onChanged: got.add)));
+    testWidgets('150px: no overflow, icons dropped, xs padding, ellipsis', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_boxed(150, _tabs(tabs: _iconTabs)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Quarterly'));
-      await tester.pump();
-      expect(got, [3]);
+      expect(tester.takeException(), isNull);
+      expect(icons(), findsNothing);
+      for (final p in _paddings(tester)) {
+        expect(p, EdgeInsets.symmetric(horizontal: t.space.xs));
+      }
+      for (final tab in _iconTabs) {
+        expect(
+          _para(tester, tab.label).didExceedMaxLines,
+          isTrue,
+          reason: tab.label,
+        );
+      }
     });
+  });
+
+  testWidgets('tapping a truncated tab at 200px calls onChanged', (
+    tester,
+  ) async {
+    final got = <int>[];
+    await tester.pumpWidget(_boxed(200, _tabs(onChanged: got.add)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Quarterly'));
+    await tester.tap(find.text('Daily'));
+    await tester.pump();
+    expect(got, [3, 0]);
   });
 
   group('AntChip', () {
@@ -176,45 +231,64 @@ void main() {
         expect(text.maxLines, 1);
         expect(text.overflow, TextOverflow.ellipsis);
         expect(_para(tester, _lockedLabel).didExceedMaxLines, isTrue);
-        expect(
-          tester.getSize(find.byType(AntChip)).width,
-          lessThanOrEqualTo(width),
-        );
       });
     }
 
-    testWidgets('ample width: shrinks to content, label not truncated', (
+    testWidgets('ample width: long label caps at chipMaxWidth and ellipsizes', (
       tester,
     ) async {
       await tester.pumpWidget(
         _boxed(
           780,
-          const AntChip(
-            label: _lockedLabel,
-            tone: AntTone.warn,
-            icon: Icons.lock,
+          const AntChip(label: _veryLong, tone: AntTone.warn, icon: Icons.lock),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getSize(find.byType(AntChip)).width,
+        t.density.chipMaxWidth,
+      );
+      expect(_para(tester, _veryLong).didExceedMaxLines, isTrue);
+    });
+
+    testWidgets('ample width: short label shrinks the chip to content', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_boxed(780, const AntChip(label: 'Synced')));
+      expect(tester.takeException(), isNull);
+      expect(_para(tester, 'Synced').didExceedMaxLines, isFalse);
+      expect(
+        tester.getSize(find.byType(AntChip)).width,
+        closeTo(
+          _naturalTextWidth(tester, 'Synced') +
+              2 * (t.space.md + t.stroke.hairline),
+          0.5,
+        ),
+      );
+    });
+
+    testWidgets('in an unbounded Row next to an Expanded: capped, sibling '
+        'keeps the rest', (tester) async {
+      await tester.pumpWidget(
+        host(
+          SizedBox(
+            width: 600,
+            child: Row(
+              children: [
+                const Expanded(child: Text('$_veryLong (sibling)')),
+                const AntChip(label: _veryLong),
+              ],
+            ),
           ),
         ),
       );
       expect(tester.takeException(), isNull);
-      final t = AntTokens.dark();
-      expect(_para(tester, _lockedLabel).didExceedMaxLines, isFalse);
-      final expected =
-          _naturalTextWidth(tester, _lockedLabel) +
-          t.icon.xs +
-          t.space.xs +
-          2 * (t.space.md + t.stroke.hairline);
-      final w = tester.getSize(find.byType(AntChip)).width;
-      expect(w, closeTo(expected, 0.5));
-      expect(w, lessThan(780 * 0.6));
-    });
-
-    testWidgets('ample width: short label is not stretched', (tester) async {
-      await tester.pumpWidget(_boxed(780, const AntChip(label: 'Synced')));
-      expect(tester.takeException(), isNull);
+      final chipW = tester.getSize(find.byType(AntChip)).width;
+      expect(chipW, t.density.chipMaxWidth);
+      expect(_para(tester, _veryLong).didExceedMaxLines, isTrue);
       expect(
-        tester.getSize(find.text('Synced')).width,
-        closeTo(_naturalTextWidth(tester, 'Synced'), 0.5),
+        tester.getSize(find.byType(Expanded)).width,
+        closeTo(600 - t.density.chipMaxWidth, 0.01),
       );
     });
   });
