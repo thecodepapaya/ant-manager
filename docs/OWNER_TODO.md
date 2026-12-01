@@ -9,8 +9,8 @@ None of these block development; placeholders are used until each is done. Tick 
 - [x] **Bundle ID:** `dev.thecodepapaya.antmanager` (DECISIONS #135).
 - [ ] Host **appcast feeds** (GitHub Releases works; or under the `web/` site via Cloudflare). Confirm which domain.
 - [ ] Generate a **Sparkle EdDSA key pair** for update signing and store the private key in CI secrets. (I'll give you the command.)
-- [ ] **Protect release tags:** GitHub → Settings → Rules → add a tag ruleset for `v*` so only you can create them. Every `v*` tag publishes a public release ([RELEASE.md](./RELEASE.md)).
-- [ ] **Cut the first release** when ready, from `main` after merging `v1.1`: bump `app/pubspec.yaml`, tag `vX.Y.Z`, push ([RELEASE.md](./RELEASE.md)).
+- [x] **Protect release tags:** done (ruleset "Release tags", DECISIONS #143). GitHub → Settings → Rules → add a tag ruleset for `v*` so only you can create them. Every `v*` tag publishes a public release ([RELEASE.md](./RELEASE.md)).
+- [ ] **Cut the first release:** version is already `1.0.0+1` (#143). Merge `v1.1` into `main`, wait for CI, then `git tag v1.0.0 && git push origin v1.0.0` ([RELEASE.md](./RELEASE.md)).
 
 - [ ] After signing exists: switch secrets to the data-protection keychain (`keychain-access-groups`), enable hardened runtime, review entitlements (DECISIONS #101).
 
@@ -27,7 +27,7 @@ None of these block development; placeholders are used until each is done. Tick 
 - [ ] Register a **GitHub OAuth App** with **device flow enabled** (Settings → Developer settings → OAuth Apps) and give me the client ID. Until then GitHub sign-in is PAT only (DECISIONS #106).
 
 - [x] **Issue forms live on `main`** (DECISIONS #127): live since v1 was merged to `main`.
-- [ ] Check the `bug` and `enhancement` labels exist (GitHub defaults), so issue forms can apply them.
+- [x] `bug` and `enhancement` labels exist (GitHub defaults), so issue forms can apply them.
 
 ## Crash reporting
 - [ ] **Firebase** (`ant-manager-papaya`, DECISIONS #138): decide what it's for (it's configured but unused), and restrict its API keys in Google Cloud → Credentials to the macOS bundle ID / Windows app.

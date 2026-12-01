@@ -205,6 +205,12 @@ class _GeneralTabState extends ConsumerState<GeneralTab> {
             hint: 'Open source · Apache 2.0',
             trailing: [
               AntButton.ghost(
+                label: 'Website',
+                icon: Icons.open_in_new,
+                size: AntSize.sm,
+                onPressed: () => _open(ProjectLinks.website),
+              ),
+              AntButton.ghost(
                 label: 'GitHub',
                 icon: Icons.open_in_new,
                 size: AntSize.sm,

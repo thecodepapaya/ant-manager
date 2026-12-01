@@ -2,7 +2,7 @@ name: ant_manager
 description: "Ant Manager desktop app."
 publish_to: 'none'
 resolution: workspace
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.14.0
