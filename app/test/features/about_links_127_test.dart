@@ -1,6 +1,6 @@
 /// Independent tests (#99) for DECISIONS #127: Settings → General → About (version, licence, GitHub / Report a
 /// bug / Request a feature opened in the browser), the GitHub issue forms and the website's issue links.
-/// Also DECISIONS #143: About's "Website" button (before GitHub) and the 1.0.0 version bump.
+/// Also DECISIONS #143: About's "Website" button (before GitHub) and the 1.1.0 version bump.
 library;
 
 import 'dart:io';
@@ -227,9 +227,9 @@ void main() {
       expect(ProjectLinks.website.path, '/');
     });
 
-    test('#143: app version is 1.0.0+1', () {
+    test('#143: app version is 1.1.0+1', () {
       final doc = loadYaml(File('pubspec.yaml').readAsStringSync()) as YamlMap;
-      expect(doc['version'], '1.0.0+1');
+      expect(doc['version'], '1.1.0+1');
     });
 
     test('every ?template= names a form in .github/ISSUE_TEMPLATE/', () {

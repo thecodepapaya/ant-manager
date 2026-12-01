@@ -10,7 +10,7 @@ None of these block development; placeholders are used until each is done. Tick 
 - [ ] Host **appcast feeds** (GitHub Releases works; or under the `web/` site via Cloudflare). Confirm which domain.
 - [ ] Generate a **Sparkle EdDSA key pair** for update signing and store the private key in CI secrets. (I'll give you the command.)
 - [x] **Protect release tags:** done (ruleset "Release tags", DECISIONS #143). GitHub → Settings → Rules → add a tag ruleset for `v*` so only you can create them. Every `v*` tag publishes a public release ([RELEASE.md](./RELEASE.md)).
-- [ ] **Cut the first release:** version is already `1.0.0+1` (#143). Merge `v1.1` into `main`, wait for CI, then `git tag v1.0.0 && git push origin v1.0.0` ([RELEASE.md](./RELEASE.md)).
+- [x] **Cut the first release:** `v1.1.0` tagged from `main` (#143) ([RELEASE.md](./RELEASE.md)).
 
 - [ ] After signing exists: switch secrets to the data-protection keychain (`keychain-access-groups`), enable hardened runtime, review entitlements (DECISIONS #101).
 
