@@ -1,5 +1,4 @@
 import 'package:core/core.dart';
-import 'package:core/src/capture/sources/transcript.dart';
 import 'package:test/test.dart';
 
 final at = DateTime.utc(2026, 11, 17, 15);

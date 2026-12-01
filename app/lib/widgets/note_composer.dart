@@ -77,8 +77,9 @@ class _NoteComposerState extends ConsumerState<NoteComposer> {
       final ext = f.name.split('.').last.toLowerCase();
       if (!_imageExts.contains(ext)) continue;
       final bytes = await f.readAsBytes();
-      if (mounted)
+      if (mounted) {
         setState(() => _images.add((bytes, ext == 'jpeg' ? 'jpg' : ext)));
+      }
     }
     if (mounted) setState(() => _expanded = true);
   }

@@ -105,6 +105,7 @@ class AntDensity {
     required this.tooltipMaxWidth,
     required this.sidebarWidth,
     required this.chipHeight,
+    required this.chipMaxWidth,
     required this.topbarHeight,
     required this.contentMaxWidth,
     required this.columnMinWidth,
@@ -126,6 +127,7 @@ class AntDensity {
       tooltipMaxWidth = 280,
       sidebarWidth = 224,
       chipHeight = 22,
+      chipMaxWidth = 240,
       topbarHeight = 52,
       contentMaxWidth = 980,
       columnMinWidth = 300;
@@ -146,6 +148,7 @@ class AntDensity {
       tooltipMaxWidth = 300,
       sidebarWidth = 240,
       chipHeight = 24,
+      chipMaxWidth = 260,
       topbarHeight = 56,
       contentMaxWidth = 1040,
       columnMinWidth = 320;
@@ -169,6 +172,9 @@ class AntDensity {
 
   /// Chip / citation height (mockup `.chip`).
   final double chipHeight;
+
+  /// Widest a chip grows before its label ellipsizes.
+  final double chipMaxWidth;
 
   /// Page top bar minimum height (mockup `.topbar`).
   final double topbarHeight;
@@ -197,6 +203,7 @@ class AntDensity {
       tooltipMaxWidth: l(a.tooltipMaxWidth, b.tooltipMaxWidth),
       sidebarWidth: l(a.sidebarWidth, b.sidebarWidth),
       chipHeight: l(a.chipHeight, b.chipHeight),
+      chipMaxWidth: l(a.chipMaxWidth, b.chipMaxWidth),
       topbarHeight: l(a.topbarHeight, b.topbarHeight),
       contentMaxWidth: l(a.contentMaxWidth, b.contentMaxWidth),
       columnMinWidth: l(a.columnMinWidth, b.columnMinWidth),

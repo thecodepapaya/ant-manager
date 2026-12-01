@@ -67,47 +67,66 @@ class AntTabs<T> extends StatelessWidget {
                       final fg = selected
                           ? t.text
                           : (s.hovered ? t.text2 : t.muted);
-                      return AntFocusRing(
-                        visible: s.focused,
-                        borderRadius: inner,
-                        child: AnimatedContainer(
-                          duration: t.motion.base,
-                          curve: t.motion.standard,
-                          padding: EdgeInsets.symmetric(horizontal: t.space.lg),
-                          decoration: BoxDecoration(
-                            color: selected
-                                ? t.raised
-                                : t.raised.withValues(alpha: 0),
+                      return LayoutBuilder(
+                        builder: (context, c) {
+                          // Too narrow for padding + icon + a few characters: drop the icon and tighten
+                          // the padding so the label can still ellipsize instead of overflowing.
+                          final roomy =
+                              c.maxWidth >=
+                              2 * (t.space.lg + t.stroke.hairline) +
+                                  (tab.icon != null
+                                      ? t.icon.sm + t.space.sm
+                                      : 0) +
+                                  t.space.xxxl;
+                          return AntFocusRing(
+                            visible: s.focused,
                             borderRadius: inner,
-                            border: Border.all(
-                              color: selected
-                                  ? t.borderStrong
-                                  : t.borderStrong.withValues(alpha: 0),
-                              width: t.stroke.hairline,
-                            ),
-                          ),
-                          // Shrink-wraps the label horizontally, fills the track's height.
-                          child: Center(
-                            widthFactor: 1,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (tab.icon != null) ...[
-                                  Icon(tab.icon, size: t.icon.sm, color: fg),
-                                  SizedBox(width: t.space.sm),
-                                ],
-                                Flexible(
-                                  child: Text(
-                                    tab.label,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: t.typo.label.copyWith(color: fg),
-                                  ),
+                            child: AnimatedContainer(
+                              duration: t.motion.base,
+                              curve: t.motion.standard,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: roomy ? t.space.lg : t.space.xs,
+                              ),
+                              decoration: BoxDecoration(
+                                color: selected
+                                    ? t.raised
+                                    : t.raised.withValues(alpha: 0),
+                                borderRadius: inner,
+                                border: Border.all(
+                                  color: selected
+                                      ? t.borderStrong
+                                      : t.borderStrong.withValues(alpha: 0),
+                                  width: t.stroke.hairline,
                                 ),
-                              ],
+                              ),
+                              // Shrink-wraps the label horizontally, fills the track's height.
+                              child: Center(
+                                widthFactor: 1,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (tab.icon != null && roomy) ...[
+                                      Icon(
+                                        tab.icon,
+                                        size: t.icon.sm,
+                                        color: fg,
+                                      ),
+                                      SizedBox(width: t.space.sm),
+                                    ],
+                                    Flexible(
+                                      child: Text(
+                                        tab.label,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: t.typo.label.copyWith(color: fg),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
+                          );
+                        },
                       );
                     },
                   ),

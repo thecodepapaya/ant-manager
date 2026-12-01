@@ -62,8 +62,9 @@ class DesktopShell {
 
   Future<void> _initTray() async {
     final icon = tray.TrayIcon.create();
-    if (icon == null)
+    if (icon == null) {
       return; // No tray on this desktop (e.g. GNOME without AppIndicator).
+    }
     _trayIcon = icon
       // macOS tints a black template icon for the menu bar; Windows/Linux show it as is, so they get the
       // coloured tile, which reads on light and dark taskbars (#123).
@@ -127,10 +128,11 @@ class DesktopShell {
         label,
         checked == null ? tray.MenuItemType.normal : tray.MenuItemType.checkbox,
       )!;
-      if (checked != null)
+      if (checked != null) {
         mi.state = checked
             ? tray.MenuItemState.checked
             : tray.MenuItemState.unchecked;
+      }
       mi.addListener((e) {
         if (e is tray.MenuItemClickedEvent) onClick();
       });
@@ -201,10 +203,12 @@ class DesktopShell {
   // ---------- window ----------
 
   Future<void> showMain({ShellSection? section}) async {
-    if (_container.read(quickCaptureModeProvider))
+    if (_container.read(quickCaptureModeProvider)) {
       await closeQuickCapture(restoreVisibility: false);
-    if (section != null)
+    }
+    if (section != null) {
       _container.read(shellSectionProvider.notifier).select(section);
+    }
     _window
       ..show()
       ..focus();

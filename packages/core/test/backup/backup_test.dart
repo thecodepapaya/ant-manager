@@ -3,8 +3,6 @@ import 'dart:io';
 
 import 'package:archive/archive.dart';
 import 'package:core/core.dart';
-import 'package:core/src/backup/backup.dart';
-import 'package:core/src/reports/templates.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;

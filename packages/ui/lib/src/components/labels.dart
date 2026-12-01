@@ -47,6 +47,7 @@ class AntChip extends StatelessWidget {
     final c = antToneColors(t, tone);
     return Container(
       height: t.density.chipHeight,
+      constraints: BoxConstraints(maxWidth: t.density.chipMaxWidth),
       padding: EdgeInsets.symmetric(horizontal: t.space.md),
       decoration: BoxDecoration(
         color: c.bg,

@@ -76,8 +76,9 @@ Stream<String> _send(Dio dio, String method, String url, Object? body, Map<Strin
     if (status >= 300) {
       final text = await lines.join('\n');
       // Redirects are not followed (#128): name the target so the user can fix the base URL.
-      if (status < 400)
+      if (status < 400) {
         throw LlmFailure('Redirect to ${res.headers.value('location')} not followed', statusCode: status);
+      }
       throw LlmFailure(errorMessage(text), statusCode: status);
     }
     // Not `yield*`: it forwards source errors to the consumer without passing through the catches below.
