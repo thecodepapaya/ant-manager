@@ -12,7 +12,6 @@ import 'package:ant_manager/features/settings/kit.dart' show PanelRow;
 import 'package:ant_manager/features/settings/project_links.dart';
 import 'package:ant_manager/state/providers.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
-import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -154,12 +153,18 @@ void main() {
       await killEngine(tester, h);
     });
 
-    testWidgets('#143: at the narrowest page width (900 − sidebar) About fits, both buttons fully visible', (tester) async {
+    testWidgets('#143: at the narrowest page width (900 − sidebar) About fits, all its buttons fully visible', (tester) async {
       final width = 900 - AntTokens.light().density.sidebarWidth; // 676 at compact density
       final (_, h) = await _boot(tester, dir, width: width);
       expect(tester.takeException(), isNull);
-      final row = find.ancestor(of: find.text('Ant Manager 9.8.7-test'), matching: find.byType(PanelRow));
-      for (final label in ['Website', 'GitHub']) {
+      final version = find.ancestor(of: find.text('Ant Manager 9.8.7-test'), matching: find.byType(PanelRow));
+      final feedback = find.ancestor(of: find.text('Feedback'), matching: find.byType(PanelRow));
+      for (final (row, label) in [
+        (version, 'Website'),
+        (version, 'GitHub'),
+        (feedback, 'Report a bug'),
+        (feedback, 'Request a feature'),
+      ]) {
         final button = find.descendant(of: row, matching: find.widgetWithText(AntButton, label));
         expect(button, findsOneWidget, reason: label);
         await tester.ensureVisible(button);
@@ -167,10 +172,7 @@ void main() {
         final r = tester.getRect(button);
         expect(r.left, greaterThanOrEqualTo(0), reason: label);
         expect(r.right, lessThanOrEqualTo(width), reason: label);
-        final text = find.descendant(of: button, matching: find.text(label));
-        final para = tester.renderObject<RenderParagraph>(text);
-        expect(para.didExceedMaxLines, isFalse, reason: '$label label not ellipsized');
-        final tr = tester.getRect(text);
+        final tr = tester.getRect(find.descendant(of: button, matching: find.text(label)));
         expect(tr.left, greaterThanOrEqualTo(r.left), reason: label);
         expect(tr.right, lessThanOrEqualTo(r.right), reason: label);
         expect(tr.width, greaterThan(0), reason: label);

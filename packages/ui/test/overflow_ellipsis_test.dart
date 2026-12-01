@@ -148,6 +148,29 @@ void main() {
     });
   });
 
+  group('AntTabs without icons: padding', () {
+    // Roomy threshold without an icon: 2 * (lg + hairline) + xxxl per segment.
+    for (final (width, cramped) in [
+      (200.0, true),
+      (344.0, false),
+      (780.0, false),
+    ]) {
+      testWidgets('5 tabs at ${width}px use ${cramped ? 'xs' : 'lg'} padding', (
+        tester,
+      ) async {
+        await tester.pumpWidget(_boxed(width, _tabs()));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final pad = cramped ? t.space.xs : t.space.lg;
+        final paddings = _paddings(tester);
+        expect(paddings, hasLength(_periods.length));
+        for (final p in paddings) {
+          expect(p, EdgeInsets.symmetric(horizontal: pad));
+        }
+      });
+    }
+  });
+
   group('AntTabs with icons', () {
     Finder icons() => find.descendant(
       of: find.byType(AntTabs<int>),
