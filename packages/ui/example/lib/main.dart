@@ -2,7 +2,7 @@
 // live accent / radius / density controls.
 //
 //   cd packages/ui/example && flutter run -d macos
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 void main() => runApp(const GalleryApp());

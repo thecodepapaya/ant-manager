@@ -20,7 +20,7 @@ import 'package:ant_manager/state/providers.dart';
 import 'package:archive/archive.dart';
 import 'package:core/core.dart' hide Provider;
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';

@@ -4,7 +4,7 @@ library;
 import 'dart:io';
 
 import 'package:core/core.dart' hide Provider;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';

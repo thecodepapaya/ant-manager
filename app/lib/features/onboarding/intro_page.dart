@@ -2,7 +2,7 @@
 /// The stages reuse the sidebar's icons, so the explanation maps onto the app you land in.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../shell/shell_state.dart';

@@ -20,7 +20,7 @@ import 'package:ant_manager/widgets/common.dart';
 import 'package:ant_manager/widgets/fact_tile.dart';
 import 'package:core/core.dart' hide Provider;
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -126,7 +126,7 @@ void main() {
       _sameRow(tester, select(), saveButton());
       _before(tester, select(), link());
       _before(tester, link(), saveButton());
-      final shot = find.byTooltip('Capture a screen region');
+      final shot = byTip('Capture a screen region');
       if (Platform.isMacOS) {
         expect(shot, findsOneWidget);
         _before(tester, link(), shot);
@@ -401,7 +401,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
     }
 
-    Finder edit() => find.byTooltip('Edit');
+    Finder edit() => byTip('Edit');
     Finder chip() => find.text('Outcome');
 
     testWidgets('actions sit on the chip row, above the full-width statement', (tester) async {
@@ -410,10 +410,10 @@ void main() {
       _sameRow(tester, chip(), edit(), tol: 6);
       final statement = _r(tester, find.text(long));
       expect(_r(tester, edit()).bottom, lessThanOrEqualTo(statement.top + 0.5), reason: 'above the statement');
-      expect(statement.right, greaterThan(_r(tester, find.byTooltip('Confirm')).left),
+      expect(statement.right, greaterThan(_r(tester, byTip('Confirm')).left),
           reason: 'the statement runs under the actions column');
       expect(statement.right, closeTo(700 - 20 - _t.space.md, 24), reason: 'wrapped statement fills the content width');
-      expect(_r(tester, find.byTooltip('Reject')).right, closeTo(700 - 20 - _t.space.md, 1),
+      expect(_r(tester, byTip('Reject')).right, closeTo(700 - 20 - _t.space.md, 1),
           reason: 'actions at the tile right edge');
     });
 
@@ -422,8 +422,8 @@ void main() {
       await pumpTile(tester);
       final before = _r(tester, find.text(long));
       expect(edit().hitTestable(), findsNothing);
-      expect(find.byTooltip('Confirm').hitTestable(), findsNothing);
-      expect(find.byTooltip('Reject').hitTestable(), findsNothing);
+      expect(byTip('Confirm').hitTestable(), findsNothing);
+      expect(byTip('Reject').hitTestable(), findsNothing);
       final opacity = find.ancestor(of: edit(), matching: find.byType(AnimatedOpacity));
       expect(tester.widget<AnimatedOpacity>(opacity).opacity, 0);
 
@@ -433,7 +433,7 @@ void main() {
       await mouse.moveTo(tester.getCenter(find.text(long)));
       await tester.pump(const Duration(milliseconds: 300));
       expect(edit().hitTestable(), findsOneWidget);
-      expect(find.byTooltip('Confirm').hitTestable(), findsOneWidget);
+      expect(byTip('Confirm').hitTestable(), findsOneWidget);
       expect(tester.widget<AnimatedOpacity>(opacity).opacity, 1);
       expect(_r(tester, find.text(long)), before, reason: 'statement does not shift');
 
@@ -448,14 +448,14 @@ void main() {
       _sameRow(tester, chip(), edit(), tol: 6);
       final tile = _r(tester, find.byType(FactTile));
       expect(_r(tester, find.text(long)).left, closeTo(tile.left, 0.5));
-      expect(_r(tester, find.byTooltip('Reject')).right, closeTo(tile.right, 1));
+      expect(_r(tester, byTip('Reject')).right, closeTo(tile.right, 1));
     });
 
     testWidgets('a confirmed fact offers edit and reject but no confirm', (tester) async {
       await pumpTile(tester, flush: true, origin: FactOrigin.confirmed);
-      expect(find.byTooltip('Confirm'), findsNothing);
+      expect(byTip('Confirm'), findsNothing);
       expect(edit().hitTestable(), findsOneWidget);
-      expect(find.byTooltip('Reject').hitTestable(), findsOneWidget);
+      expect(byTip('Reject').hitTestable(), findsOneWidget);
     });
   });
 

@@ -5,7 +5,7 @@
 //   cd app && flutter test integration_test -d macos --dart-define=ANT_DATA_DIR=<dir>
 import 'package:ant_manager/main.dart' as app;
 import 'package:ant_manager/shell/shell_state.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:ui/ui.dart';

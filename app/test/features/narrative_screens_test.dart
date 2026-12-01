@@ -18,7 +18,7 @@ import 'package:ant_manager/widgets/evidence_row.dart';
 import 'package:ant_manager/widgets/note_composer.dart';
 import 'package:core/core.dart' hide Provider;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui/ui.dart';
@@ -110,7 +110,7 @@ void main() {
       addTearDown(mouse.removePointer);
       await mouse.moveTo(tester.getCenter(rows()));
       await settle(tester);
-      await tester.tap(find.descendant(of: rows(), matching: find.byTooltip('More')));
+      await tester.tap(find.descendant(of: rows(), matching: byTip('More')));
       await settle(tester, until: () => find.text('Delete permanently…').evaluate().isNotEmpty);
       await tester.tap(find.text('Delete permanently…'));
       await settle(tester, until: () => find.byType(AntDialog).evaluate().isNotEmpty);
@@ -125,7 +125,7 @@ void main() {
       await tester.tap(find.descendant(of: find.byType(AntDialog), matching: find.text('Cancel')));
       await settle(tester);
       expect(await read(tester, () => h.db.select(h.db.evidences).get()), hasLength(1));
-      await tester.tap(find.descendant(of: rows(), matching: find.byTooltip('More')));
+      await tester.tap(find.descendant(of: rows(), matching: byTip('More')));
       await settle(tester, until: () => find.text('Delete permanently…').evaluate().isNotEmpty);
       await tester.tap(find.text('Delete permanently…'));
       await settle(tester, until: () => find.byType(AntDialog).evaluate().isNotEmpty);

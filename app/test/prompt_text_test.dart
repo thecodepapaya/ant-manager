@@ -1,7 +1,7 @@
 // promptText (widgets/common.dart): the dialog owns its TextEditingController, so closing it and
 // running the exit animation must not use a disposed controller.
 import 'package:ant_manager/widgets/common.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui/ui.dart';
 
