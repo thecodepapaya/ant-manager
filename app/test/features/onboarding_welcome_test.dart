@@ -10,7 +10,7 @@ import 'package:ant_manager/features/onboarding/onboarding_page.dart';
 import 'package:ant_manager/features/settings/setup_providers.dart';
 import 'package:ant_manager/features/today/today_page.dart';
 import 'package:core/core.dart' hide Provider;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui/ui.dart';
 

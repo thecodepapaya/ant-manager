@@ -3,7 +3,7 @@
 //
 // The layout box is pinned by tight constraints either way, so the test measures what is
 // painted: the outline border's paint area inside the InputDecorator.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui/ui.dart';
 

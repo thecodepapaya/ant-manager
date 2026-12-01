@@ -1,7 +1,7 @@
 /// Settings screen: AI models (first), Schedule, Backup, Templates, General.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import 'ai_models_tab.dart';

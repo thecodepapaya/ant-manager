@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../tokens/ant_tokens.dart';
 import 'interactive.dart';
@@ -47,11 +47,15 @@ class AntChip extends StatelessWidget {
     final c = antToneColors(t, tone);
     return Container(
       height: t.density.chipHeight,
+      constraints: BoxConstraints(maxWidth: t.density.chipMaxWidth),
       padding: EdgeInsets.symmetric(horizontal: t.space.md),
       decoration: BoxDecoration(
         color: c.bg,
         borderRadius: t.radii.brSm,
-        border: Border.all(color: antToneBorder(t, tone), width: t.stroke.hairline),
+        border: Border.all(
+          color: antToneBorder(t, tone),
+          width: t.stroke.hairline,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -60,7 +64,14 @@ class AntChip extends StatelessWidget {
             Icon(icon, size: t.icon.xs, color: c.fg),
             SizedBox(width: t.space.xs),
           ],
-          Text(label, style: t.typo.chip.copyWith(color: c.fg)),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.typo.chip.copyWith(color: c.fg),
+            ),
+          ),
         ],
       ),
     );
@@ -186,7 +197,10 @@ class AntCitationChip extends StatelessWidget {
         borderRadius: radius,
         child: AnimatedContainer(
           duration: t.motion.fast,
-          padding: EdgeInsets.symmetric(horizontal: t.space.sm, vertical: t.space.xxs),
+          padding: EdgeInsets.symmetric(
+            horizontal: t.space.sm,
+            vertical: t.space.xxs,
+          ),
           decoration: BoxDecoration(
             color: highlighted ? t.accentSoft : t.chipBg,
             borderRadius: radius,

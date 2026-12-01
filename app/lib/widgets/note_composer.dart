@@ -1,6 +1,6 @@
 import 'package:core/core.dart' hide Provider;
 import 'package:desktop_drop/desktop_drop.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
@@ -77,8 +77,9 @@ class _NoteComposerState extends ConsumerState<NoteComposer> {
       final ext = f.name.split('.').last.toLowerCase();
       if (!_imageExts.contains(ext)) continue;
       final bytes = await f.readAsBytes();
-      if (mounted)
+      if (mounted) {
         setState(() => _images.add((bytes, ext == 'jpeg' ? 'jpg' : ext)));
+      }
     }
     if (mounted) setState(() => _expanded = true);
   }

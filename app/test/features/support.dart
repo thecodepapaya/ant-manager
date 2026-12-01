@@ -12,7 +12,7 @@ import 'package:ant_manager/engine/setup_commands.dart';
 import 'package:ant_manager/state/providers.dart';
 import 'package:core/core.dart' hide Provider;
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui/ui.dart';
@@ -305,3 +305,6 @@ Future<T> cmd<T>(WidgetTester tester, EngineHandle h, EngineCommand<T> c) async 
 
 /// Reads from the UI-side DB from a widget test.
 Future<T> read<T>(WidgetTester tester, Future<T> Function() q) async => (await tester.runAsync(q)) as T;
+
+/// material_ui's [Tooltip] with [message]; `find.byTooltip` only matches package:flutter/material's Tooltip.
+Finder byTip(String message) => find.byWidgetPredicate((w) => w is Tooltip && w.message == message);

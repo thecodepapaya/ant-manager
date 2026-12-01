@@ -20,7 +20,7 @@ import 'package:ant_manager/state/providers.dart';
 import 'package:ant_manager/widgets/common.dart';
 import 'package:ant_manager/widgets/note_composer.dart';
 import 'package:core/core.dart' hide Provider;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

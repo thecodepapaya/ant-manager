@@ -4,7 +4,7 @@ library;
 import 'dart:io';
 
 import 'package:core/core.dart' hide Provider;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -204,6 +204,12 @@ class _GeneralTabState extends ConsumerState<GeneralTab> {
             title: 'Ant Manager $version',
             hint: 'Open source · Apache 2.0',
             trailing: [
+              AntButton.ghost(
+                label: 'Website',
+                icon: Icons.open_in_new,
+                size: AntSize.sm,
+                onPressed: () => _open(ProjectLinks.website),
+              ),
               AntButton.ghost(
                 label: 'GitHub',
                 icon: Icons.open_in_new,

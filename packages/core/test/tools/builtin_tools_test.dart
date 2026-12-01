@@ -1,5 +1,4 @@
 import 'package:core/core.dart';
-import 'package:core/src/tools/builtin/register.dart';
 import 'package:core/src/tools/builtin/search_evidence.dart';
 import 'package:test/test.dart';
 

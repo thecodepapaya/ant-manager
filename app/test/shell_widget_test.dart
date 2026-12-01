@@ -14,7 +14,7 @@ import 'package:ant_manager/features/today/today_page.dart';
 import 'package:ant_manager/shell/shell_state.dart';
 import 'package:ant_manager/state/providers.dart';
 import 'package:ant_manager/widgets/note_composer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui/ui.dart';

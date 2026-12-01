@@ -26,7 +26,7 @@ import 'package:ant_manager/widgets/evidence_row.dart';
 import 'package:core/core.dart' hide Provider;
 import 'package:core/core.dart' as core show Provider;
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -56,11 +56,11 @@ const _actionTips = ['Star as a win', 'Annotate', 'Hide from the narrative', 'Mo
 /// Each row action under [row] is (or is not) hit-testable, and the toolbar's opacity matches.
 void _expectActions(WidgetTester tester, Finder row, {required bool shown, String? reason}) {
   for (final tip in _actionTips) {
-    final f = _in(row, find.byTooltip(tip));
+    final f = _in(row, byTip(tip));
     expect(f, findsOneWidget, reason: '$tip laid out even while hidden');
     expect(f.hitTestable(), shown ? findsOneWidget : findsNothing, reason: '$tip ${reason ?? ''}');
   }
-  final opacity = find.ancestor(of: _in(row, find.byTooltip('More')), matching: find.byType(AnimatedOpacity)).first;
+  final opacity = find.ancestor(of: _in(row, byTip('More')), matching: find.byType(AnimatedOpacity)).first;
   expect(tester.widget<AnimatedOpacity>(opacity).opacity, shown ? 1 : 0, reason: reason);
 }
 
@@ -149,7 +149,7 @@ void main() {
     testWidgets('a hidden toolbar takes no clicks: tapping where Star sits does not star', (tester) async {
       final (_, h, id) = await today(tester);
       final row = _rowOf(title);
-      final star = _r(tester, _in(row, find.byTooltip('Star as a win')));
+      final star = _r(tester, _in(row, byTip('Star as a win')));
       await tester.tapAt(star.center, kind: PointerDeviceKind.touch);
       await settle(tester);
       expect((await read(tester, () => evidenceOf(h, id))).starred, isFalse);
@@ -208,7 +208,7 @@ void main() {
       await mouse.moveTo(tester.getCenter(row));
       await tester.pump(const Duration(milliseconds: 300));
       expect(dim(), findsNothing, reason: 'full opacity while the toolbar shows');
-      expect(_in(row, find.byTooltip('Unhide')).hitTestable(), findsOneWidget);
+      expect(_in(row, byTip('Unhide')).hitTestable(), findsOneWidget);
       await killEngine(tester, h);
     });
 
@@ -237,11 +237,11 @@ void main() {
       await mouse.moveTo(tester.getCenter(row));
       await tester.pump(const Duration(milliseconds: 300));
       expect((_r(tester, time), _r(tester, find.text(title))), before, reason: 'no layout shift');
-      final more = _r(tester, _in(row, find.byTooltip('More')));
+      final more = _r(tester, _in(row, byTip('More')));
       expect(more.right, lessThanOrEqualTo(_r(tester, row).right), reason: 'inside the row');
       expect(more.right, greaterThan(_r(tester, time).left), reason: 'over the right edge, not after the time');
       // A small raised toolbar: raised fill, subtle hairline border, token shadow; inset from the row edge.
-      final bar = find.ancestor(of: _in(row, find.byTooltip('More')), matching: find.byType(Container)).first;
+      final bar = find.ancestor(of: _in(row, byTip('More')), matching: find.byType(Container)).first;
       final deco = tester.widget<Container>(bar).decoration as BoxDecoration;
       expect(deco.color, _t.raised);
       expect((deco.border as Border).top.color, _t.borderSubtle);
@@ -293,7 +293,7 @@ void main() {
         final tallest = [time, dot, text, muted, chip].map((f) => _r(tester, f).height).reduce((a, b) => a > b ? a : b);
         expect(rowRect.height, closeTo(tallest + 2 * (_t.space.md + _t.stroke.hairline), 1), reason: '$title: one line high');
         _expectActions(tester, row, shown: false, reason: 'compact rows hide actions too');
-        final bar = find.ancestor(of: _in(row, find.byTooltip('More')), matching: find.byType(Container)).first;
+        final bar = find.ancestor(of: _in(row, byTip('More')), matching: find.byType(Container)).first;
         expect(_r(tester, bar).top, closeTo(rowRect.top + _t.space.xxs, 0.5), reason: 'level with the first line');
       }
       // Project dot uses the project colour; no project → a different (neutral) colour.

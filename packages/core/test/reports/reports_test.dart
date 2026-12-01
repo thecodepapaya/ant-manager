@@ -1,12 +1,8 @@
 import 'dart:convert';
 
 import 'package:core/core.dart';
-import 'package:core/src/reports/generator.dart';
-import 'package:core/src/reports/periods.dart';
 import 'package:core/src/reports/render.dart';
-import 'package:core/src/reports/scheduled.dart';
 import 'package:core/src/reports/templates.dart';
-import 'package:core/src/tools/builtin/register.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:test/test.dart';
 
